@@ -7,14 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
 - Update Caddy web server version to 2.11.9.
+- Updated libcnb to 0.32.2, which includes a fix to export events emitted by `buildpack.on_error()`. ([#163](https://github.com/heroku/buildpacks-frontend-web/pull/163))
 
 ## [3.5.1] - 2026-10-20
 
-- Update Caddy web server version to 2.11.7.
-
 ### Changed
 
+- Update Caddy web server version to 2.11.7.
 - Updated libcnb to 0.32.0, which improves tarball decompression performance by switching to the `zlib-rs` backend, and includes OpenTelemetry crate upgrades. ([#148](https://github.com/heroku/buildpacks-frontend-web/pull/148))
 
 ## [3.5.0] - 2026-08-25
