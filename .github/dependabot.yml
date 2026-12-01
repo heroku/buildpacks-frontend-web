@@ -4,6 +4,10 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    labels:
+      - "dependencies"
+      - "rust"
+      - "skip changelog"
     groups:
       libcnb:
         patterns:
@@ -31,6 +35,10 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    labels:
+      - "dependencies"
+      - "github_actions"
+      - "skip changelog"
     groups:
       github-actions:
         update-types:
@@ -40,6 +48,10 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    labels:
+      - "dependencies"
+      - "javascript"
+      - "skip changelog"
     groups:
       javascript-dependencies:
         update-types:
