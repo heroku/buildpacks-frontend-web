@@ -1,0 +1,27 @@
+name: Check Changelog
+
+on:
+  pull_request:
+    types: [opened, reopened, labeled, unlabeled, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  check-changelog:
+    runs-on: ubuntu-24.04
+    if: (!contains(github.event.pull_request.labels.*.name, 'skip changelog'))
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check that a CHANGELOG.md is modified
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          changed_files="$(git diff --name-only "origin/${BASE_REF}...HEAD")"
+          if ! grep -Eq '(^|/)CHANGELOG\.md$' <<<"${changed_files}"; then
+            echo "::error::No CHANGELOG.md was modified. Add an entry to the CHANGELOG.md of each affected buildpack (e.g. buildpacks/<name>/CHANGELOG.md), or add the 'skip changelog' label if the change isn't user-facing."
+            exit 1
+          fi
