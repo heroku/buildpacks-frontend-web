@@ -81,17 +81,52 @@ EOF
     ' "$MAIN_RS")"
     printf '%s\n' "$updated_main_rs" > "$MAIN_RS"
 
-    # Add a changelog entry under [Unreleased], but only when the version
+    # Add a changelog entry under the `### Changed` heading of [Unreleased]
+    # (creating the heading if it's missing), but only when the version
     # actually changed. Otherwise a re-run on an already-current inventory
     # would inject a duplicate entry and trick create-pull-request into
     # opening a no-op PR.
     if [[ "$old" != "$new" ]]; then
-        local updated_changelog
-        updated_changelog="$(awk -v ver="$new" '
-            /^## \[Unreleased\]$/ && !done {
-                print
+        local has_changed_heading=0 updated_changelog
+        if awk '
+            /^## \[Unreleased\]$/ { in_unreleased = 1; next }
+            /^## / { in_unreleased = 0 }
+            in_unreleased && /^### Changed$/ { found = 1 }
+            END { exit !found }
+        ' "$CHANGELOG"; then
+            has_changed_heading=1
+        fi
+        updated_changelog="$(awk -v ver="$new" -v has_changed_heading="$has_changed_heading" '
+            BEGIN { entry = "- Update Caddy web server version to " ver "." }
+            # Entry goes first in the section, after the blank line that
+            # follows the heading.
+            after_heading {
+                after_heading = 0
+                if ($0 == "") {
+                    print
+                    print entry
+                    next
+                }
                 print ""
-                print "- Update Caddy web server version to " ver "."
+                print entry
+                print ""
+            }
+            /^## \[Unreleased\]$/ && !done {
+                in_unreleased = 1
+                print
+                if (!has_changed_heading) {
+                    print ""
+                    print "### Changed"
+                    print ""
+                    print entry
+                    done = 1
+                }
+                next
+            }
+            /^## / { in_unreleased = 0 }
+            in_unreleased && has_changed_heading && /^### Changed$/ && !done {
+                print
+                after_heading = 1
                 done = 1
                 next
             }
