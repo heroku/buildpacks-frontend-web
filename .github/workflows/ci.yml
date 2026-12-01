@@ -84,6 +84,6 @@ jobs:
       - name: Rust Cache
         uses: Swatinem/rust-cache@v2.9.3
       - name: Install Pack CLI
-        uses: buildpacks/github-actions/setup-pack@v6.2.1
+        uses: buildpacks/github-actions/setup-pack@v6.2.4
       - name: Run integration tests
         run: cargo test --locked -- --ignored --test-threads 16
