@@ -21,6 +21,7 @@ pub(crate) enum StaticWebServerBuildpackError {
     CannotCreateCaddyInstallationDir(std::io::Error),
     CannotCreateCaddyTarballFile(std::io::Error),
     BuildCommandFailed(std::io::Error),
+    PrecompressionFailed(std::io::Error),
     CannotCreateWebExecD(std::io::Error),
     CannotInstallEnvAsHtmlData(std::io::Error),
     ConfigurationConstraint(String),
@@ -104,6 +105,11 @@ fn buildpack_error_message(error: StaticWebServerBuildpackError) -> ErrorMessage
             "},
             error_string: e.to_string(),
             error_id: "build_command_failed_error".to_string(),
+        },
+        StaticWebServerBuildpackError::PrecompressionFailed(e) => ErrorMessage {
+            message: "Failed to precompress static files.".to_string(),
+            error_string: e.to_string(),
+            error_id: "precompression_failed_error".to_string(),
         },
         StaticWebServerBuildpackError::CannotCreateWebExecD(e) => ErrorMessage {
             message: formatdoc! {"

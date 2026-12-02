@@ -107,6 +107,11 @@ pub(crate) fn caddy_json_config(
         "config"
     );
     if templates_enabled {
+        if config.precompress == Some(true) {
+            return Err(StaticWebServerBuildpackError::ConfigurationConstraint(
+                "precompress cannot be enabled alongside caddy_server_opts.templates".to_string(),
+            ));
+        }
         static_file_handlers.push(json!(
         {
             "handler": "templates",
@@ -144,13 +149,17 @@ pub(crate) fn caddy_json_config(
         }));
     }
 
-    static_file_handlers.push(json!(
-    {
+    let mut file_server = json!({
         "handler": "file_server",
         "root": doc_root,
-        "index_names": vec![&doc_index],
+        "index_names": [&doc_index],
         "pass_thru": true,
-    }));
+    });
+    if config.precompress == Some(true) {
+        file_server["precompressed"] = json!({"br": {}, "gzip": {}});
+        file_server["precompressed_order"] = json!(["br", "gzip"]);
+    }
+    static_file_handlers.push(file_server);
 
     routes.push(json!({
         "handle": static_file_handlers
@@ -476,6 +485,43 @@ mod tests {
     };
     use crate::StaticWebServerBuildpackError;
     use std::path::PathBuf;
+
+    #[test]
+    fn configures_precompressed_file_server_only_when_enabled() {
+        for precompress in [None, Some(false), Some(true)] {
+            let config = HerokuWebServerConfig {
+                precompress,
+                ..HerokuWebServerConfig::default()
+            };
+            let caddy = caddy_json_config(&config).expect("valid Caddy config");
+            let handlers = &caddy["apps"]["http"]["servers"]["public"]["routes"][0]["handle"];
+            assert_eq!(handlers[0]["handler"], "encode");
+            assert_eq!(handlers[1]["handler"], "file_server");
+            if precompress == Some(true) {
+                assert_eq!(handlers[1]["precompressed"], json!({"br": {}, "gzip": {}}));
+                assert_eq!(handlers[1]["precompressed_order"], json!(["br", "gzip"]));
+            } else {
+                assert!(handlers[1].get("precompressed").is_none());
+                assert!(handlers[1].get("precompressed_order").is_none());
+            }
+        }
+    }
+
+    #[test]
+    fn rejects_precompression_with_templates() {
+        let config = HerokuWebServerConfig {
+            precompress: Some(true),
+            caddy_server_opts: Some(CaddyServerOpts {
+                templates: Some(true),
+                ..CaddyServerOpts::default()
+            }),
+            ..HerokuWebServerConfig::default()
+        };
+        assert!(matches!(
+            caddy_json_config(&config),
+            Err(StaticWebServerBuildpackError::ConfigurationConstraint(_))
+        ));
+    }
 
     #[test]
     fn generates_matched_response_headers_routes() {

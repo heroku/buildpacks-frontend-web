@@ -4,6 +4,7 @@ mod errors;
 mod heroku_web_server_config;
 mod install_web_server;
 mod o11y;
+mod precompression;
 
 use crate::errors::{on_error, StaticWebServerBuildpackError};
 use crate::o11y::*;

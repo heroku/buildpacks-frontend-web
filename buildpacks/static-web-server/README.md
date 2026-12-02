@@ -127,6 +127,24 @@ Build environment may also be set in the platform running the build, so that the
 build_config_vars = true
 ```
 
+### Precompressed Static Files
+
+*Default: disabled.*
+
+Set `precompress = true` under `[com.heroku.static-web-server]` to generate Brotli
+(quality 11) and gzip (level 9) sidecars after the static build command. The
+buildpack compresses CSS, JavaScript, HTML, JSON, SVG, text, WebAssembly, and XML
+files of at least 4 KiB. It skips symlinks and files listed in
+`runtime_config.html_files`, including the default index when runtime
+configuration targets it. Keep the document root free of app-supplied sidecars
+for runtime configuration targets. The buildpack replaces `.br` and `.gz`
+sidecars for eligible static files.
+
+Caddy prefers Brotli to gzip when the client accepts both equally. It falls back
+to its regular encoder for files without a usable sidecar. Precompression adds
+build time and image bytes. It cannot be combined with
+`caddy_server_opts.templates`, which renders responses at request time.
+
 ### Static Build Command
 
 *Default: (none)*
