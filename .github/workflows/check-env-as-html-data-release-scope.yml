@@ -22,13 +22,14 @@ jobs:
             support/env-as-html-data/index.js \
             support/env-as-html-data/index.d.ts \
             support/env-as-html-data/lib/ \
-            support/env-as-html-data/bin/; then
-            echo "::error::Changes to the env-as-html-data Rust implementation require a matching change under support/env-as-html-data so release-please can publish the package."
+            support/env-as-html-data/bin/ \
+            support/env-as-html-data/rust_dependencies_shasums.txt; then
+            echo "::error::The Rust and JS/WASM distributions of env-as-html-data must be kept in sync. This error is occurring, because the Rust crate has changes, but the JS module does not. The JS files in 'support/env-as-html-data' must be updated to honor the Rust changes, so that the 'Release env-as-html-data' workflow can build & publish the changes to npm. For implementation changes to Rust env_as_html_data, update the JS source code's implementation to match. For Cargo dependency changes without any associated code changes, update the 'rust_dependencies_shasums.txt' file in the JS module using `npm run stamp-rust-dependencies`."
             exit 1
           else
             status=$?
             if [ "$status" -ne 1 ]; then
-              echo "::error::Unable to determine package-visible changes; git diff exited with status $status."
+              echo "::error::Unable to diff the env-as-html-data changes, to ensure the Rust and JS/WASM distributions of env-as-html-data are kept in sync; git diff exited with status $status."
               exit "$status"
             fi
           fi

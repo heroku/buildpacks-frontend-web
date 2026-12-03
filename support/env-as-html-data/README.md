@@ -138,13 +138,17 @@ All of this ensures that v2 behavior matches the Runtime Configuration behavior 
 
 ## Release process
 
-Releases are managed with [release-please](https://github.com/googleapis/release-please) and npm trusted publishing. Start the **Release env-as-html-data** GitHub Actions workflow from `main`. Use its `dry_run` input to create or update a release PR without publishing.
+Releases are managed with [release-please](https://github.com/googleapis/release-please) and npm trusted publishing. The trusted publisher is configured in npm for `@heroku/env-as-html-data`, repository `heroku/buildpacks-frontend-web`, and workflow `.github/workflows/release-env-as-html-data.yml`. Release-please derives the next SemVer version from commits that touch `support/env-as-html-data/`.
 
-Release-please derives the next SemVer version from conventional commits that touch `support/env-as-html-data/`. Changes to the Rust implementation directories must include a corresponding package-visible change so they are eligible for an npm release:
+### Release requirements
 
-- `common/env_as_html_data/`
-- `common/env_as_html_data_wasm/`
+The Rust and JS/WASM distributions of env-as-html-data must be kept in sync. The files in `support/env-as-html-data` must be updated to honor any changes to the Rust implementation.
++ For **implementation** changes to `common/env_as_html_data` and `common/env_as_html_data_wasm`, update the JS source code's implementation to match.
++ For **dependency** updates without any associated code changes, update the 'rust_dependencies_shasums.txt' file using `cd support/env-as-html-data && npm run stamp-rust-dependencies`.
 
-After a non-dry run publishes the release PR's package version, merge the release PR. The push-triggered workflow creates the component-specific GitHub release and tag, `env-as-html-data-vX.Y.Z`.
+### Making a release
 
-The trusted publisher must be configured in npm for `@heroku/env-as-html-data`, repository `heroku/buildpacks-frontend-web`, and workflow `.github/workflows/release-env-as-html-data.yml`.
+Start the [Release env-as-html-data](https://github.com/heroku/buildpacks-frontend-web/actions/workflows/release-env-as-html-data.yml) GitHub Actions workflow from `main`. Use its `dry_run` input to create or update a release PR without publishing. When ready to publish for real, run without `dry_run`.
+
+After a real run (not `dry_run`) publishes the release PR's package version, merge the release PR. The push-triggered workflow automatically creates the component-specific GitHub release and tag, `env-as-html-data-vX.Y.Z`.
+
