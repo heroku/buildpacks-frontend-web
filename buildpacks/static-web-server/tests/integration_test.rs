@@ -860,6 +860,55 @@ fn caddy_static_responses() {
                     .and_then(|v| v.to_str().ok())
                     .unwrap_or_default();
                 assert_contains!(h, "original.example.com");
+
+                let response = ureq_agent
+                    .get(&format!("http://{socket_addr}/blog/something-special"))
+                    .header("Host", "original.example.com")
+                    .call()
+                    .unwrap();
+                assert_eq!(response.status(), 301);
+                let h = response
+                    .headers()
+                    .get("Location")
+                    .and_then(|v| v.to_str().ok())
+                    .unwrap_or_default();
+                assert_contains!(h, "https://original.example.com/new-blog/something-special");
+
+                let response = ureq_agent
+                    .get(&format!("http://{socket_addr}/combined.html"))
+                    .header("Host", "combined.example.com")
+                    .call()
+                    .unwrap();
+                assert_eq!(response.status(), 200);
+                let response_body = response.into_body().read_to_string().unwrap();
+                assert_eq!(response_body, "Combined matcher response");
+
+                let response = ureq_agent
+                    .get(&format!("http://{socket_addr}"))
+                    .header("Host", "combined.example.com")
+                    .call()
+                    .unwrap();
+                assert_eq!(response.status(), 200);
+                let response_body = response.into_body().read_to_string().unwrap();
+                assert_contains!(response_body, "Static Responses Test");
+
+                let response = ureq_agent
+                    .get(&format!("http://{socket_addr}/combined.html"))
+                    .header("Host", "other.example.com")
+                    .call()
+                    .unwrap();
+                assert_eq!(response.status(), 200);
+                let response_body = response.into_body().read_to_string().unwrap();
+                assert_contains!(response_body, "Combined Matcher Fallback");
+
+                let response = ureq_agent
+                    .get(&format!("http://{socket_addr}"))
+                    .header("Host", "other.example.com")
+                    .call()
+                    .unwrap();
+                assert_eq!(response.status(), 200);
+                let response_body = response.into_body().read_to_string().unwrap();
+                assert_contains!(response_body, "Static Responses Test");
             },
         );
     });
