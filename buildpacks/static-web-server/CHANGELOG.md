@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Require both `host_matcher` and `path_matcher` to match when they are configured for the same static response.
+
 ## [3.5.2] - 2026-12-01
 
 ### Changed

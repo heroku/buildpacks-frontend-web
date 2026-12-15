@@ -404,7 +404,7 @@ body = "I could be anything."
 # …
 ```
 
-`host_matcher` and `path_matcher` are both optional. At least one of them should be set for each static response. Static responses are processed in the order defined. When a static response is matched, its response is terminal. No further processing will occur for the request.
+`host_matcher` and `path_matcher` are both optional. At least one of them should be set for each static response. When both are set, the request must match both. To match either condition, define separate static responses with the same response configuration. Static responses are processed in the order defined. When a static response is matched, its response is terminal. No further processing will occur for the request.
 
 `host_matcher` matches HTTP requests' `Host` header, which typically requires that either:
 - the DNS name resolves to the deployed app (such as [Heroku custom domains](https://devcenter.heroku.com/articles/custom-domains))
