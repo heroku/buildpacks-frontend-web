@@ -4,6 +4,8 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    commit-message:
+      prefix: "deps"
     labels:
       - "dependencies"
       - "rust"
@@ -48,6 +50,9 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    commit-message:
+      prefix: "deps"
+      prefix-development: "deps(dev)"
     labels:
       - "dependencies"
       - "javascript"
