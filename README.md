@@ -55,8 +55,10 @@ cargo test -- --include-ignored
 
 ### Releasing A New Version
 
-[Action workflows](https://github.com/heroku/buildpacks-frontend-web/actions) are used to automate the release process:
+[Action workflows](https://github.com/heroku/buildpacks-frontend-web/actions) are used to automate the buildpacks release process:
 
 1. Run **Prepare Buildpack Releases**.
 1. Await completion of the preparation step.
 1. Run **Release Buildpacks**.
+
+If there are changes to the JS/WASM module `support/env-as-html-data`, then also [perform a release to npm](support/env-as-html-data/README.md#release-process).

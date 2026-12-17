@@ -10,3 +10,8 @@ status = 301
 [com.heroku.static-web-server.caddy_server_opts.static_responses.headers]
 "Location" = "https://new.example.com{http.request.uri}"
 "X-Redirected-From" = "original.example.com"
+
+[[com.heroku.static-web-server.caddy_server_opts.static_responses]]
+host_matcher = "combined.example.com"
+path_matcher = "/combined.html"
+body = "Combined matcher response"

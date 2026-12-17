@@ -258,17 +258,15 @@ fn generate_static_response_handlers(
                 ));
             }
 
-            let mut match_array = vec![];
+            // Caddy ORs matcher sets but ANDs matchers within one matcher set.
+            // Keep configured host and path matchers together so both must match.
+            let mut match_set = serde_json::Map::new();
 
             if let Some(host_matcher) = static_response.host_matcher {
-                let mut host_match = serde_json::Map::new();
-                host_match.insert("host".to_string(), json!(vec![host_matcher]));
-                match_array.push(serde_json::Value::Object(host_match));
+                match_set.insert("host".to_string(), json!(vec![host_matcher]));
             }
             if let Some(path_matcher) = static_response.path_matcher {
-                let mut path_match = serde_json::Map::new();
-                path_match.insert("path".to_string(), json!(vec![path_matcher]));
-                match_array.push(serde_json::Value::Object(path_match));
+                match_set.insert("path".to_string(), json!(vec![path_matcher]));
             }
 
             let headers = static_response.headers.map(|headers_vec| {
@@ -291,7 +289,7 @@ fn generate_static_response_handlers(
             {
                 "handler": "subroute",
                 "routes": [{
-                    "match": match_array,
+                    "match": [match_set],
                     "handle": [static_response_handler_json],
                     "terminal": true
                 }],
@@ -831,7 +829,7 @@ mod tests {
             json!({
                 "handler": "subroute",
                 "routes": [{
-                    "match": [{"host": ["original.example.com"]}, {"path": ["/blog/*"]}],
+                    "match": [{"host": ["original.example.com"], "path": ["/blog/*"]}],
                     "handle": [{
                         "handler": "static_response",
                         "status_code": 301,
