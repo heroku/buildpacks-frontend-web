@@ -3,6 +3,7 @@ use crate::heroku_web_server_config::{
     HerokuWebServerConfig, RuntimeConfig, DEFAULT_DOC_INDEX, DEFAULT_DOC_ROOT,
 };
 use crate::o11y::*;
+use crate::precompression::precompress_files;
 use crate::{StaticWebServerBuildpack, StaticWebServerBuildpackError, BUILD_PLAN_ID};
 use glob::glob;
 use libcnb::additional_buildpack_binary_path;
@@ -91,6 +92,23 @@ pub(crate) fn config_web_server(
         { CONFIG_RUNTIME_CONFIG_ENABLED } = runtime_config_enabled,
         "runtime configuration"
     );
+    let runtime_targets = if runtime_config_enabled {
+        list_runtime_config_target_files(
+            &context.app_dir,
+            &doc_root_path,
+            &doc_index,
+            &runtime_config,
+        )
+    } else {
+        Vec::new()
+    };
+
+    if heroku_config.precompress == Some(true) {
+        log_info("Precompressing static files with Brotli and gzip…");
+        precompress_files(&context.app_dir, &doc_root_path, &runtime_targets)
+            .map_err(StaticWebServerBuildpackError::PrecompressionFailed)?;
+    }
+
     if runtime_config_enabled {
         log_info("Installing runtime configuration process…");
         let web_exec_destination = configuration_layer.path().join("exec.d/web");
@@ -110,12 +128,7 @@ pub(crate) fn config_web_server(
             Scope::Process("web".to_string()),
             ModificationBehavior::Override,
             "ENV_AS_HTML_DATA_TARGET_FILES",
-            list_runtime_config_target_files(
-                &context.app_dir,
-                &doc_root_path,
-                &doc_index,
-                &runtime_config,
-            ),
+            runtime_targets.join(", "),
         );
         configuration_layer.write_env(configuration_layer_env)?;
     } else {
@@ -189,7 +202,7 @@ fn list_runtime_config_target_files(
     doc_root_path: &Path,
     doc_index: &str,
     runtime_config: &RuntimeConfig,
-) -> String {
+) -> Vec<String> {
     runtime_config
         .html_files
         .clone()
@@ -217,9 +230,6 @@ fn list_runtime_config_target_files(
             }
             acc
         })
-        .into_iter()
-        .collect::<Vec<_>>()
-        .join(", ")
 }
 
 #[cfg(test)]
@@ -479,7 +489,7 @@ mod tests {
                 ]),
             },
         );
-        assert_eq!("public/index.html, public/subsection/index.html, public/non-existent.html, public/subsection/subsubsection/index.html, public/subsection/subsubsection/second.html, public/subsection/subsubsection/subsubsubsection/index.html", result);
+        assert_eq!("public/index.html, public/subsection/index.html, public/non-existent.html, public/subsection/subsubsection/index.html, public/subsection/subsubsection/second.html, public/subsection/subsubsection/subsubsubsection/index.html", result.join(", "));
     }
 
     #[test]
@@ -498,6 +508,6 @@ mod tests {
                 html_files: Some(vec![]),
             },
         );
-        assert_eq!("", result);
+        assert_eq!(result, Vec::<String>::new());
     }
 }

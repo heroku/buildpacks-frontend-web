@@ -18,6 +18,7 @@ pub(crate) struct HerokuWebServerConfig {
     #[serde(default, deserialize_with = "deserialize_env_matched_headers")]
     pub(crate) headers_for_env: Option<Vec<EnvMatchedHeader>>,
     pub(crate) runtime_config: Option<RuntimeConfig>,
+    pub(crate) precompress: Option<bool>,
     pub(crate) caddy_server_opts: Option<CaddyServerOpts>,
 }
 
