@@ -1,6 +1,6 @@
 {
   "name": "@heroku/env-as-html-data",
-  "version": "2.1.1",
+  "version": "2.1.0",
   "description": "Inject environment variables into HTML pages as data-* attributes.",
   "repository": {
     "type": "git",
