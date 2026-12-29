@@ -1,0 +1,40 @@
+name: Verify env-as-html-data npm release
+
+# Fails a release-please PR when the env-as-html-data version in its package.json is
+# not yet published to npm, so the release PR cannot be merged after only a dry run
+# (a dry run does not publish). After the Release workflow publishes, re-run this
+# check on the PR. Add this check as REQUIRED in the main branch ruleset, otherwise
+# it only advises.
+
+on:
+  pull_request:
+
+jobs:
+  verify:
+    # Only release-please PRs carry an unpublished version.
+    if: startsWith(github.head_ref, 'release-please--')
+    runs-on: pub-hk-ubuntu-24.04-ip
+    permissions:
+      contents: read
+    steps:
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ vars.DEV_TOOLS_RELEASE_WORKFLOW_APP_ID }}
+          private-key: ${{ secrets.DEV_TOOLS_RELEASE_WORKFLOW_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }},npm-release-workflows
+      - uses: actions/checkout@v7
+      - name: Checkout release workflows
+        uses: actions/checkout@v7
+        with:
+          repository: heroku/npm-release-workflows
+          token: ${{ steps.app-token.outputs.token }}
+          path: workflows-repo
+          ref: main
+      - name: Verify npm release
+        uses: ./workflows-repo/.github/actions/verify-npm-release
+        with:
+          node-version: "22"
+          package-directory: support/env-as-html-data
