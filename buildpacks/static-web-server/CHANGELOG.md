@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Updated libcnb to 0.33.0, which adds a tracing event for layer caching outcomes and fixes a stack overflow when replacement layer metadata can't be read back. ([#185](https://github.com/heroku/buildpacks-frontend-web/pull/185))
+
 ## [3.5.3] - 2026-12-15
 
 ### Fixed
