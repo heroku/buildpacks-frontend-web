@@ -34,7 +34,7 @@
     "access": "public"
   },
   "dependencies": {
-    "glob": "^15.0.16",
+    "glob": "^15.0.19",
     "toml": "^5.0.1"
   },
   "engines": {
